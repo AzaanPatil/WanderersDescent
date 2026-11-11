@@ -40,6 +40,22 @@ The user's own checklist is the main plan. It uses Sunday–Saturday weeks calle
 
 A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only), and there's no stamina or power-up UI yet; on-screen debug messages stand in for it.
 
+**Nov 11 replan.** No work happened between Oct 16 and Nov 11 (the user was finishing other classes), so the Depth schedule was replaced with this one:
+
+| Dates | Focus |
+|---|---|
+| Nov 11–14 | Core feel and systems: camera/movement tuning, idle/walk/run in the AnimBP, power-up effects, HUD (stamina, health, power-up cooldown) |
+| Nov 15–20 | World: Nomad Canyons hub and 3 small zones blocked out, enemies placed, a power-up pickup at the end of each zone |
+| Nov 21–25 | Boss: Soul Valley arena and a 2-phase boss. Feature-complete moves to Nov 25, taking part of the buffer. |
+| Nov 26–Dec 5 | Polish and ship: hit-stop, camera shake, VFX, lighting and textures, bug fixes, packaging |
+
+## Scope decisions (Nov 11)
+
+- **3 zones** off the hub. That's the proposal's minimum, chosen because of the time left.
+- **3 power-ups, earned one per zone:** Heal, Damage Buff and Shockwave on keys 1/2/3, sharing a 10 s cooldown. `IA_PowerUp4` exists but has nothing in its slot.
+- **No jump.** Traversal uses ramps, paths and drops only, and Space stays as dodge.
+- **The template's health numbers are kept** (player 5 HP, damage 1). Scaling them by 10 was considered and dropped: the template's `ClampMax=100` on HP and damage would make a 300 HP boss impossible to edit.
+
 ## Architecture decisions
 
 - **Built on the template's `Variant_Combat`.** The player is `WandererCharacter`, extending `CombatCharacter`. The boss is `BossCharacter`, extending `CombatEnemy`, so it reuses the StateTree AI and life bar. Don't reimplement health, hit detection, combos or enemy AI; the template already has them.
@@ -50,7 +66,15 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 
   The `Do...Start` overrides only block an attack when there isn't enough stamina.
 - **Dodge invincibility** works by overriding `TakeDamage` and returning 0 while `bIsInvincible` is set.
-- **Power-up effects aren't implemented yet.** `PowerUpComponent` only manages the slots and cooldown and broadcasts `OnPowerUpActivated(Name)`.
+- **Power-ups:**
+  - `PowerUpComponent` holds the `EPowerUp` slots and the shared cooldown.
+  - `WandererCharacter::DoActivatePowerUp` applies the effects:
+    - Heal overrides the template's stub `ApplyHealing`.
+    - Damage Buff raises `MeleeDamage` on a timer.
+    - Shockwave is a pawn overlap sphere that calls `ICombatDamageable::ApplyDamage`.
+  - Unlocks live in `UWandererProgressSubsystem` (a GameInstance subsystem), because respawning destroys the character.
+  - `APowerUpPickup` unlocks one power-up on overlap.
+  - Set `bUnlockAllForTesting` on the component to test without pickups.
 - **Template health numbers are small:** player MaxHP is 5, enemy MaxHP 3, melee damage 1. The boss defaults to 30 HP.
 
 ## Gotchas

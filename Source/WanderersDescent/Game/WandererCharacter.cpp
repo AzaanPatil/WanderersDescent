@@ -2,7 +2,10 @@
 #include "StaminaComponent.h"
 #include "PowerUpComponent.h"
 #include "WanderersDescent.h"
+#include "CombatDamageable.h"
+#include "CombatLifeBar.h"
 #include "EnhancedInputComponent.h"
+#include "Engine/OverlapResult.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
@@ -20,6 +23,7 @@ void AWandererCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	BaseMeleeDamage = MeleeDamage;
 
 	if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
 	{
@@ -31,6 +35,7 @@ void AWandererCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	GetWorld()->GetTimerManager().ClearTimer(DodgeTimer);
 	GetWorld()->GetTimerManager().ClearTimer(InvincibilityTimer);
+	GetWorld()->GetTimerManager().ClearTimer(DamageBuffTimer);
 
 	Super::EndPlay(EndPlayReason);
 }
@@ -211,17 +216,111 @@ void AWandererCharacter::DoSprintEnd()
 
 void AWandererCharacter::DoActivatePowerUp(int32 SlotIndex)
 {
-	if (PowerUps->TryActivate(SlotIndex))
+	if (CurrentHP <= 0.f)
 	{
-		DebugMessage(FString::Printf(TEXT("Power-up %d: %s"), SlotIndex + 1, *PowerUps->PowerUpSlots[SlotIndex].ToString()));
+		return;
 	}
-	else if (!PowerUps->PowerUpSlots.IsValidIndex(SlotIndex))
+
+	const EPowerUp PowerUp = PowerUps->GetPowerUpInSlot(SlotIndex);
+	const FString Label = FString::Printf(TEXT("Power-up %d (%s)"), SlotIndex + 1, *UEnum::GetDisplayValueAsText(PowerUp).ToString());
+
+	if (PowerUp == EPowerUp::None)
 	{
 		DebugMessage(FString::Printf(TEXT("Power-up %d: no power-up in this slot"), SlotIndex + 1));
+		return;
 	}
-	else
+
+	if (!PowerUps->IsUnlocked(PowerUp))
 	{
-		DebugMessage(FString::Printf(TEXT("Power-up %d: on cooldown (%.1fs)"), SlotIndex + 1, PowerUps->GetCooldownRemaining()));
+		DebugMessage(Label + TEXT(": not unlocked yet"));
+		return;
+	}
+
+	// Don't burn the cooldown on a heal that would do nothing.
+	if (PowerUp == EPowerUp::Heal && CurrentHP >= MaxHP)
+	{
+		DebugMessage(Label + TEXT(": already at full health"));
+		return;
+	}
+
+	if (!PowerUps->TryActivate(SlotIndex))
+	{
+		DebugMessage(FString::Printf(TEXT("%s: on cooldown (%.1fs)"), *Label, PowerUps->GetCooldownRemaining()));
+		return;
+	}
+
+	switch (PowerUp)
+	{
+	case EPowerUp::Heal:
+		ApplyHealing(HealAmount, this);
+		break;
+	case EPowerUp::DamageBuff:
+		StartDamageBuff();
+		break;
+	case EPowerUp::Shockwave:
+		DoShockwave();
+		break;
+	default:
+		break;
+	}
+
+	DebugMessage(Label);
+}
+
+void AWandererCharacter::ApplyHealing(float Healing, AActor* Healer)
+{
+	if (CurrentHP <= 0.f)
+	{
+		return;
+	}
+
+	CurrentHP = FMath::Min(CurrentHP + Healing, MaxHP);
+	LifeBarWidget->SetLifePercentage(CurrentHP / MaxHP);
+}
+
+void AWandererCharacter::StartDamageBuff()
+{
+	MeleeDamage = BaseMeleeDamage * DamageBuffMultiplier;
+	GetWorld()->GetTimerManager().SetTimer(DamageBuffTimer, this, &AWandererCharacter::EndDamageBuff, DamageBuffDuration, false);
+}
+
+void AWandererCharacter::EndDamageBuff()
+{
+	MeleeDamage = BaseMeleeDamage;
+	DebugMessage(TEXT("Damage buff ended"));
+}
+
+bool AWandererCharacter::IsDamageBuffActive() const
+{
+	return GetWorld()->GetTimerManager().IsTimerActive(DamageBuffTimer);
+}
+
+void AWandererCharacter::DoShockwave()
+{
+	TArray<FOverlapResult> Overlaps;
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(this);
+
+	GetWorld()->OverlapMultiByObjectType(Overlaps, GetActorLocation(), FQuat::Identity,
+		FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(ShockwaveRadius), QueryParams);
+
+	// An actor can overlap through several components; hit each one once.
+	TSet<AActor*> HitActors;
+	for (const FOverlapResult& Overlap : Overlaps)
+	{
+		AActor* Target = Overlap.GetActor();
+		if (!Target || HitActors.Contains(Target))
+		{
+			continue;
+		}
+		HitActors.Add(Target);
+
+		if (ICombatDamageable* Damageable = Cast<ICombatDamageable>(Target))
+		{
+			const FVector Away = (Target->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+			const FVector Impulse = (Away * ShockwaveKnockbackImpulse) + (FVector::UpVector * ShockwaveLaunchImpulse);
+			Damageable->ApplyDamage(ShockwaveDamage, this, Target->GetActorLocation(), Impulse);
+		}
 	}
 }
 

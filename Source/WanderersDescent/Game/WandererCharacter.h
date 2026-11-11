@@ -12,7 +12,7 @@ class UAnimMontage;
 /**
  *  The player character. Builds on the template's CombatCharacter (combo/charged attacks,
  *  hit detection, damage, death, respawn) and adds stamina costs, sprint, a dodge with
- *  invincibility frames, and key-bound power-ups.
+ *  invincibility frames, and key-bound power-ups (heal, damage buff, shockwave).
  */
 UCLASS(abstract)
 class WANDERERSDESCENT_API AWandererCharacter : public ACombatCharacter
@@ -68,6 +68,28 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Dodge")
 	TObjectPtr<UAnimMontage> DodgeMontage;
 
+	/** HP restored by the Heal power-up (MaxHP is 5). */
+	UPROPERTY(EditAnywhere, Category="PowerUp|Heal", meta=(ClampMin=0))
+	float HealAmount = 2.f;
+
+	UPROPERTY(EditAnywhere, Category="PowerUp|Damage Buff", meta=(ClampMin=1))
+	float DamageBuffMultiplier = 2.f;
+
+	UPROPERTY(EditAnywhere, Category="PowerUp|Damage Buff", meta=(ClampMin=0, Units="s"))
+	float DamageBuffDuration = 8.f;
+
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, Units="cm"))
+	float ShockwaveRadius = 400.f;
+
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0))
+	float ShockwaveDamage = 1.f;
+
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, Units="cm/s"))
+	float ShockwaveKnockbackImpulse = 900.f;
+
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, Units="cm/s"))
+	float ShockwaveLaunchImpulse = 400.f;
+
 	/** Prints combat events and stamina on screen while there's no HUD yet. */
 	UPROPERTY(EditAnywhere, Category="Debug")
 	bool bShowDebugMessages = true;
@@ -96,6 +118,12 @@ public:
 
 	virtual float TakeDamage(float Damage, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
+	/** The template leaves this as a stub; used by the Heal power-up. */
+	virtual void ApplyHealing(float Healing, AActor* Healer) override;
+
+	UFUNCTION(BlueprintPure, Category="PowerUp")
+	bool IsDamageBuffActive() const;
+
 	UFUNCTION(BlueprintPure, Category="Dodge")
 	bool IsInvincible() const { return bIsInvincible; }
 
@@ -116,13 +144,18 @@ private:
 
 	void EndDodge();
 	void EndInvincibility();
+	void StartDamageBuff();
+	void EndDamageBuff();
+	void DoShockwave();
 	void DebugMessage(const FString& Message) const;
 
 	bool bIsSprinting = false;
 	bool bIsDodging = false;
 	bool bIsInvincible = false;
 	float WalkSpeed = 0.f;
+	float BaseMeleeDamage = 0.f;
 
 	FTimerHandle DodgeTimer;
 	FTimerHandle InvincibilityTimer;
+	FTimerHandle DamageBuffTimer;
 };
