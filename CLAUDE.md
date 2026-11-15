@@ -51,8 +51,8 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 
 ## Scope decisions (Nov 11)
 
-- **3 zones** off the hub. That's the proposal's minimum, chosen because of the time left.
-- **3 power-ups, earned one per zone:** Heal, Damage Buff and Shockwave on keys 1/2/3, sharing a 10 s cooldown. `IA_PowerUp4` exists but has nothing in its slot.
+- **The map is a descent down a mountain.** The zones are Snowy Peaks → Evergreen Forest → Swampy Marsh (an optional branch, cut if it isn't started by Nov 18) → Rocky Cliffs, where the boss fight is. Nomad Canyons is a tiered hub: canyon ledges stepping down the mountain, with each zone starting from one ledge and dropping onto the next. The palette is vibrant, and the horror comes from each zone's monsters. The boss can be beaten with a ring-out off the cliff. Details are in [MAP_DESIGN.md](MAP_DESIGN.md).
+- **3 power-ups:** Heal, Damage Buff and Shockwave on keys 1/2/3, sharing a 10 s cooldown. Peaks gives Heal, Forest gives Shockwave (it's needed for the ring-out) and the Marsh gives Damage Buff. `IA_PowerUp4` exists but has nothing in its slot.
 - **No jump.** Traversal uses ramps, paths and drops only, and Space stays as dodge.
 - **The template's health numbers are kept** (player 5 HP, damage 1). Scaling them by 10 was considered and dropped: the template's `ClampMax=100` on HP and damage would make a 300 HP boss impossible to edit.
 

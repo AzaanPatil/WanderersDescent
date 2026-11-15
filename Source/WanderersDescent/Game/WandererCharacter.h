@@ -38,30 +38,30 @@ protected:
 	TArray<TObjectPtr<UInputAction>> PowerUpActions;
 
 	/** Charged per hit, including each follow-up hit of the combo string. */
-	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0))
+	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0, UIMin=0, UIMax=50))
 	float LightAttackStaminaCost = 10.f;
 
-	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0))
+	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0, UIMin=0, UIMax=50))
 	float HeavyAttackStaminaCost = 25.f;
 
-	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0))
+	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0, UIMin=0, UIMax=50))
 	float DodgeStaminaCost = 20.f;
 
-	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0))
+	UPROPERTY(EditAnywhere, Category="Stamina", meta=(ClampMin=0, UIMin=0, UIMax=50))
 	float SprintStaminaPerSecond = 15.f;
 
-	UPROPERTY(EditAnywhere, Category="Movement", meta=(ClampMin=0, Units="cm/s"))
+	UPROPERTY(EditAnywhere, Category="Movement", meta=(ClampMin=0, UIMin=300, UIMax=1200, Units="cm/s"))
 	float SprintSpeed = 650.f;
 
-	UPROPERTY(EditAnywhere, Category="Dodge", meta=(ClampMin=0, Units="cm/s"))
+	UPROPERTY(EditAnywhere, Category="Dodge", meta=(ClampMin=0, UIMin=500, UIMax=3000, Units="cm/s"))
 	float DodgeSpeed = 1200.f;
 
 	/** How long the dodge locks out attacking and dodging again. */
-	UPROPERTY(EditAnywhere, Category="Dodge", meta=(ClampMin=0, Units="s"))
+	UPROPERTY(EditAnywhere, Category="Dodge", meta=(ClampMin=0, UIMin=0.1, UIMax=1.5, Units="s"))
 	float DodgeDuration = 0.5f;
 
 	/** Starts with the dodge; incoming damage is ignored for this long. */
-	UPROPERTY(EditAnywhere, Category="Dodge", meta=(ClampMin=0, Units="s"))
+	UPROPERTY(EditAnywhere, Category="Dodge", meta=(ClampMin=0, UIMin=0, UIMax=1, Units="s"))
 	float DodgeInvincibilityDuration = 0.3f;
 
 	/** Optional. Without it the dodge is just the launch, with no animation. */
@@ -69,25 +69,25 @@ protected:
 	TObjectPtr<UAnimMontage> DodgeMontage;
 
 	/** HP restored by the Heal power-up (MaxHP is 5). */
-	UPROPERTY(EditAnywhere, Category="PowerUp|Heal", meta=(ClampMin=0))
+	UPROPERTY(EditAnywhere, Category="PowerUp|Heal", meta=(ClampMin=0, UIMin=0, UIMax=5))
 	float HealAmount = 2.f;
 
-	UPROPERTY(EditAnywhere, Category="PowerUp|Damage Buff", meta=(ClampMin=1))
+	UPROPERTY(EditAnywhere, Category="PowerUp|Damage Buff", meta=(ClampMin=1, UIMin=1, UIMax=4))
 	float DamageBuffMultiplier = 2.f;
 
-	UPROPERTY(EditAnywhere, Category="PowerUp|Damage Buff", meta=(ClampMin=0, Units="s"))
+	UPROPERTY(EditAnywhere, Category="PowerUp|Damage Buff", meta=(ClampMin=0, UIMin=1, UIMax=20, Units="s"))
 	float DamageBuffDuration = 8.f;
 
-	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, Units="cm"))
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, UIMin=100, UIMax=1000, Units="cm"))
 	float ShockwaveRadius = 400.f;
 
-	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0))
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, UIMin=0, UIMax=5))
 	float ShockwaveDamage = 1.f;
 
-	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, Units="cm/s"))
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, UIMin=0, UIMax=3000, Units="cm/s"))
 	float ShockwaveKnockbackImpulse = 900.f;
 
-	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, Units="cm/s"))
+	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, UIMin=0, UIMax=2000, Units="cm/s"))
 	float ShockwaveLaunchImpulse = 400.f;
 
 	/** Prints combat events and stamina on screen while there's no HUD yet. */

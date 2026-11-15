@@ -33,7 +33,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="PowerUp")
 	TArray<EPowerUp> PowerUpSlots;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="PowerUp", meta=(ClampMin=0, Units="s"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="PowerUp", meta=(ClampMin=0, UIMin=0, UIMax=30, Units="s"))
 	float CooldownDuration = 10.f;
 
 	/** Treats every power-up as unlocked, for testing without pickups. */

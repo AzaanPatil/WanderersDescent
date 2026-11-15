@@ -18,13 +18,13 @@ class WANDERERSDESCENT_API UStaminaComponent : public UActorComponent
 public:
 	UStaminaComponent();
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Stamina", meta=(ClampMin=1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Stamina", meta=(ClampMin=1, UIMin=50, UIMax=200))
 	float MaxStamina = 100.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Stamina", meta=(ClampMin=0))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Stamina", meta=(ClampMin=0, UIMin=5, UIMax=60))
 	float RegenPerSecond = 20.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Stamina", meta=(ClampMin=0, Units="s"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Stamina", meta=(ClampMin=0, UIMin=0, UIMax=3, Units="s"))
 	float RegenDelay = 0.75f;
 
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Stamina")
