@@ -76,6 +76,12 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - `APowerUpPickup` unlocks one power-up on overlap.
   - Set `bUnlockAllForTesting` on the component to test without pickups.
 - **Template health numbers are small:** player MaxHP is 5, enemy MaxHP 3, melee damage 1. The boss defaults to 30 HP.
+- **Boss:**
+  - `BossCharacter` has 2 phases by default (phase 2 at 50% HP; `Phase3HealthThreshold` is 0).
+  - Phase 2 swaps in `Phase2KnockbackImpulse` and `Phase2LaunchImpulse`, which lets the boss throw the player off the cliff.
+  - `HandleDeath` shows `VictoryWidgetClass` and switches to UI input.
+  - `BP_Boss` is a duplicate of `BP_CombatEnemy`, reparented to `BossCharacter`. It's spawned by a spawner scaled 1.5×, so the boss comes out bigger.
+  - `UWandererProgressSubsystem::ResetProgress` clears unlocks before **Play Again** reloads the level.
 
 ## Gotchas
 

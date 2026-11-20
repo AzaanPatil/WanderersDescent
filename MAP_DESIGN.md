@@ -181,6 +181,34 @@ Every piece below is a **Shapes → Cube** with the given Location, Rotation and
 
 **Village placeholders.** Put 5 cubes on the plateau as cabins, each with Scale 6, 5, 4 and Location Z 6150, so they sit on the surface. Spread them around the west half of the plateau, for example at (−1200, −1200), (−1200, 0), (−1200, 1200), (0, −1400) and (0, 1400). Keep the east side clear for the path out.
 
+## Gameplay placements
+
+All values are in cm. A yaw of 180 makes a spawner face west, toward the player arriving.
+
+**Pickups** (`PowerUpPickup`):
+
+| Power-up | Where | Location |
+|---|---|---|
+| Heal | Peaks_Fight2, by the drop to Ledge A | 15500, 0, 5100 |
+| Shockwave | Forest_Clearing, just inside the entrance | 17000, 4300, 3900 |
+| Damage Buff | Ledge B. A placeholder home while the Marsh is cut; it moves into the Marsh if the Marsh is built. | 23500, -600, 3100 |
+
+**Encounters:**
+- Each enemy is one `BP_CombatEnemySpawner`, with **Should Spawn Enemies Immediately** off and **Spawn Count** 1.
+- One `BP_CombatActivationVolume` per fight triggers that fight's spawners.
+
+| Fight | Spawners (Location, Yaw) | Activation volume |
+|---|---|---|
+| Peaks Fight 1 | (9500, 0, 5650), yaw 180 | 8600, 0, 5600 |
+| Peaks Fight 2 | (15200, -500, 5150) and (15200, 500, 5150), yaw 180 | 14000, 0, 5100 |
+| Forest ambush | (17200, 6600, 3950), (18800, 6600, 3950) and (19000, 4800, 3950), yaw 180 | 18000, 5500, 4300 |
+
+**Checkpoints** (`BP_CombatCheckpointVolume`): Ledge A (16800, 0, 4600), Ledge B (23000, 0, 3100) and Ledge C (29000, 0, 1600).
+
+**The abyss** (`BP_CombatLavaFloor`): centered at (40000, 0, −6000) and at least 150 × 150 m, so it catches anything knocked off the arena's east edge.
+- It sits above the map's Kill Z of −7000, so falling bodies land on it and die properly, rather than being removed by Kill Z without counting as a death.
+- Leave it visible: from the ledges above, it's Soul Valley glowing below.
+
 ## Build order
 
 Build the critical path first, so cutting the marsh is clean:

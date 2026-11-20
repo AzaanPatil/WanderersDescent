@@ -28,6 +28,10 @@ public:
 	UFUNCTION(BlueprintPure, Category="Progress")
 	bool IsPowerUpUnlocked(EPowerUp PowerUp) const { return UnlockedPowerUps.Contains(PowerUp); }
 
+	/** Forgets all unlocks. Call before reloading the level for a fresh run. */
+	UFUNCTION(BlueprintCallable, Category="Progress")
+	void ResetProgress() { UnlockedPowerUps.Reset(); }
+
 	UPROPERTY(BlueprintAssignable, Category="Progress")
 	FOnPowerUpUnlocked OnPowerUpUnlocked;
 
