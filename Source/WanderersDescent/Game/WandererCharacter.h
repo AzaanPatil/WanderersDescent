@@ -91,6 +91,14 @@ protected:
 	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, UIMin=0, UIMax=2000, Units="cm/s"))
 	float ShockwaveLaunchImpulse = 400.f;
 
+	/** Real-time length of the freeze-frame on a hit. 0 turns hit-stop off. */
+	UPROPERTY(EditAnywhere, Category="Hit Feel", meta=(ClampMin=0, UIMin=0, UIMax=0.3, Units="s"))
+	float HitStopDuration = 0.06f;
+
+	/** Game speed during hit-stop; lower is a harder freeze. */
+	UPROPERTY(EditAnywhere, Category="Hit Feel", meta=(ClampMin=0.01, ClampMax=1, UIMin=0.01, UIMax=1))
+	float HitStopTimeDilation = 0.05f;
+
 	/** Created when a player takes control of this character, and removed when it's destroyed. */
 	UPROPERTY(EditAnywhere, Category="UI")
 	TSubclassOf<UWandererHUD> HUDClass;
@@ -122,6 +130,11 @@ public:
 	virtual void DoActivatePowerUp(int32 SlotIndex);
 
 	virtual float TakeDamage(float Damage, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
+	/** Briefly slows the whole game for impact. Runs automatically when the player is hit;
+	 *  call it from the Blueprint's DealtDamage event for hits the player lands. */
+	UFUNCTION(BlueprintCallable, Category="Hit Feel")
+	void HitStop();
 
 	/** The template leaves this as a stub; used by the Heal power-up. */
 	virtual void ApplyHealing(float Healing, AActor* Healer) override;
@@ -159,6 +172,7 @@ private:
 	void EndInvincibility();
 	void StartDamageBuff();
 	void EndDamageBuff();
+	void EndHitStop();
 	void DoShockwave();
 	void DebugMessage(const FString& Message) const;
 
@@ -171,6 +185,7 @@ private:
 	FTimerHandle DodgeTimer;
 	FTimerHandle InvincibilityTimer;
 	FTimerHandle DamageBuffTimer;
+	FTimerHandle HitStopTimer;
 
 	UPROPERTY()
 	TObjectPtr<UWandererHUD> HUD;

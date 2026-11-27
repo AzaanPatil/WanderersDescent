@@ -12,6 +12,7 @@
 #include "Animation/AnimMontage.h"
 #include "Engine/Engine.h"
 #include "TimerManager.h"
+#include "Kismet/GameplayStatics.h"
 
 AWandererCharacter::AWandererCharacter()
 {
@@ -38,6 +39,13 @@ void AWandererCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	GetWorld()->GetTimerManager().ClearTimer(InvincibilityTimer);
 	GetWorld()->GetTimerManager().ClearTimer(DamageBuffTimer);
 
+	// Don't leave the whole game in slow motion if we're destroyed mid hit-stop.
+	if (GetWorld()->GetTimerManager().IsTimerActive(HitStopTimer))
+	{
+		GetWorld()->GetTimerManager().ClearTimer(HitStopTimer);
+		EndHitStop();
+	}
+
 	// The respawned character creates its own HUD.
 	if (HUD)
 	{
@@ -54,15 +62,23 @@ void AWandererCharacter::NotifyControllerChanged()
 
 	// Not in BeginPlay: a respawned character is only possessed after it has spawned.
 	APlayerController* PlayerController = Cast<APlayerController>(GetController());
-	if (HUD || !HUDClass || !PlayerController || !PlayerController->IsLocalController())
+	if (!PlayerController || !PlayerController->IsLocalController())
 	{
 		return;
 	}
 
-	HUD = CreateWidget<UWandererHUD>(PlayerController, HUDClass);
-	if (HUD)
+	// The title and victory screens switch to UI input with a cursor, and that setting
+	// outlives the level they open, so hand the mouse back to the game here.
+	PlayerController->SetInputMode(FInputModeGameOnly());
+	PlayerController->SetShowMouseCursor(false);
+
+	if (!HUD && HUDClass)
 	{
-		HUD->AddToViewport();
+		HUD = CreateWidget<UWandererHUD>(PlayerController, HUDClass);
+		if (HUD)
+		{
+			HUD->AddToViewport();
+		}
 	}
 }
 
@@ -190,18 +206,25 @@ void AWandererCharacter::DoDodge()
 		return;
 	}
 
-	// Dodge the way the player is steering; with no input, hop backwards.
+	// A montage with root motion moves the character itself, along the way it faces.
+	const bool bMontageMovesCharacter = DodgeMontage && DodgeMontage->HasRootMotion();
+
+	// Dodge the way the player is steering. With no input, hop backwards, or roll forward
+	// when the animation does the moving.
 	FVector Direction = GetLastMovementInputVector().GetSafeNormal2D();
 	if (Direction.IsNearlyZero())
 	{
-		Direction = -GetActorForwardVector();
+		Direction = bMontageMovesCharacter ? GetActorForwardVector() : -GetActorForwardVector();
 	}
 	else
 	{
 		SetActorRotation(Direction.Rotation());
 	}
 
-	LaunchCharacter(Direction * DodgeSpeed, true, false);
+	if (!bMontageMovesCharacter)
+	{
+		LaunchCharacter(Direction * DodgeSpeed, true, false);
+	}
 
 	if (DodgeMontage)
 	{
@@ -358,7 +381,31 @@ float AWandererCharacter::TakeDamage(float Damage, FDamageEvent const& DamageEve
 		return 0.f;
 	}
 
-	return Super::TakeDamage(Damage, DamageEvent, EventInstigator, DamageCauser);
+	const float ActualDamage = Super::TakeDamage(Damage, DamageEvent, EventInstigator, DamageCauser);
+	if (ActualDamage > 0.f)
+	{
+		HitStop();
+	}
+	return ActualDamage;
+}
+
+void AWandererCharacter::HitStop()
+{
+	if (HitStopDuration <= 0.f)
+	{
+		return;
+	}
+
+	UGameplayStatics::SetGlobalTimeDilation(this, HitStopTimeDilation);
+
+	// Timers run on slowed-down game time, so scale the delay to last HitStopDuration in real time.
+	GetWorld()->GetTimerManager().SetTimer(HitStopTimer, this, &AWandererCharacter::EndHitStop,
+		HitStopDuration * HitStopTimeDilation, false);
+}
+
+void AWandererCharacter::EndHitStop()
+{
+	UGameplayStatics::SetGlobalTimeDilation(this, 1.f);
 }
 
 void AWandererCharacter::DebugMessage(const FString& Message) const

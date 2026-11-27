@@ -51,6 +51,15 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 
 **Status as of Nov 24:** the greybox of `Lvl_Descent` is complete, with pickups, encounters, checkpoints, the lava abyss and the 2-phase boss with its victory screen (committed Nov 20). The Marsh was cut, so the Damage Buff pickup sits on Ledge B. Still needed for feature-complete (Nov 27): the HUD, a dodge animation (and a check of idle/walk/run), a title screen, and hit feel.
 
+**Status as of Nov 27: feature-complete.** The HUD, title screen (`Lvl_Title`), dodge animation and hit-stop are all in. From Nov 28 to Dec 2 it's polish only, with no new features:
+- hero art (sourced from Fab or Mixamo, not modeled)
+- a monster for each zone
+- village cabins and zone dressing
+- palettes and lighting
+- sound
+- bug fixes
+- a packaged build
+
 ## Scope decisions (Nov 11)
 
 - **The map is a descent down a mountain.** The zones are Snowy Peaks → Evergreen Forest → Swampy Marsh (an optional branch, cut if it isn't started by Nov 18) → Rocky Cliffs, where the boss fight is. Nomad Canyons is a tiered hub: canyon ledges stepping down the mountain, with each zone starting from one ledge and dropping onto the next. The palette is vibrant, and the horror comes from each zone's monsters. The boss can be beaten with a ring-out off the cliff. Details are in [MAP_DESIGN.md](MAP_DESIGN.md).
@@ -88,13 +97,22 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - `UWandererHUD` is a C++ widget base class. `NativeTick` updates widgets it binds by name: `HealthBar`, `StaminaBar`, `PowerUpBar1-3` and the optional `PowerUpLabel1-3`.
   - The layout is `WBP_HUD`, a Widget Blueprint whose parent is `WandererHUD`.
   - `WandererCharacter` creates the HUD in `NotifyControllerChanged` (from its `HUDClass` property) and removes it in `EndPlay`. It doesn't use `BeginPlay`, because a respawned character is possessed only after it spawns.
+  - `NotifyControllerChanged` also resets the input mode to game-only and hides the cursor. The title and victory screens switch to UI input, and that setting carries over into the next level.
+- **Title screen:**
+  - `UWandererTitleScreen` binds `StartButton` and `QuitButton`. Start calls `ResetProgress`, then opens `GameLevel` (`Lvl_Descent`).
+  - `AWandererTitleGameMode` has no default pawn. In `BeginPlay` it shows `TitleScreenClass`.
+  - The assets are `WBP_TitleScreen`, `BP_TitleGameMode` and `Lvl_Title`.
+- **Dodge animation:** if `DodgeMontage` has root motion, the animation moves the character and `LaunchCharacter` is skipped. With no input, the character rolls forward instead of hopping back. The template's `Variant_Platforming/Anims/AM_Dash` is the montage used.
+- **Hit-stop:** `HitStop()` sets global time dilation to `HitStopTimeDilation` for `HitStopDuration` of real time. Its timer is scaled by the dilation, because timers run on game time.
+  - It runs automatically in `TakeDamage`, and the Blueprint calls it from `DealtDamage`.
+  - `EndPlay` restores normal speed if the character is destroyed mid hit-stop.
 
 ## Gotchas
 
 - **Folder names:** never name a source folder with a prefix of `WanderersDescent` (e.g. `Wanderer/`). Unreal's header tool matches include paths by text prefix and generates broken includes (`DescentCharacter.h`) for the template classes. That's why our folder is `Game/`.
 - **Respawn class:** the respawned player's class comes from the player controller's `CharacterClass` (`BP_WandererPlayerController`), not the game mode.
 - **No jump:** the template's `CombatCharacter` doesn't bind jump. Space is used for dodge. If traversal needs a jump, it has to be added.
-- **Default maps:** both `GameDefaultMap` and `EditorStartupMap` point at `Wanderer/Maps/Lvl_Descent`. Once a title screen exists, `GameDefaultMap` should point at it instead.
+- **Default maps:** `GameDefaultMap` is `Wanderer/Maps/Lvl_Title`, so packaged builds open on the title screen. `EditorStartupMap` is `Lvl_Descent`.
 - **File locks on `.cpp` edits:** saving a source file sometimes fails with `EPERM ... rename`. It's probably VS Code's C++ indexer holding the file. Retrying usually works. If it keeps failing, write the file in place (open it with truncate and write) rather than replacing it.
 - **Obsolete scaffold:** `School\WanderersDescent` (outside `Unreal Projects`) is an early hand-written scaffold targeting UE 5.4. It isn't part of this project.
 
