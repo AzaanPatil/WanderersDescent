@@ -8,6 +8,7 @@ class UStaminaComponent;
 class UPowerUpComponent;
 class UInputAction;
 class UAnimMontage;
+class UWandererHUD;
 
 /**
  *  The player character. Builds on the template's CombatCharacter (combo/charged attacks,
@@ -90,7 +91,11 @@ protected:
 	UPROPERTY(EditAnywhere, Category="PowerUp|Shockwave", meta=(ClampMin=0, UIMin=0, UIMax=2000, Units="cm/s"))
 	float ShockwaveLaunchImpulse = 400.f;
 
-	/** Prints combat events and stamina on screen while there's no HUD yet. */
+	/** Created when a player takes control of this character, and removed when it's destroyed. */
+	UPROPERTY(EditAnywhere, Category="UI")
+	TSubclassOf<UWandererHUD> HUDClass;
+
+	/** Prints combat events and stamina on screen. Handy for debugging; the HUD covers it otherwise. */
 	UPROPERTY(EditAnywhere, Category="Debug")
 	bool bShowDebugMessages = true;
 
@@ -130,11 +135,19 @@ public:
 	UFUNCTION(BlueprintPure, Category="Movement")
 	bool IsSprinting() const { return bIsSprinting; }
 
+	/** Current HP as a fraction of MaxHP (0-1). */
+	UFUNCTION(BlueprintPure, Category="Damage")
+	float GetHealthPercent() const { return MaxHP > 0.f ? FMath::Max(CurrentHP, 0.f) / MaxHP : 0.f; }
+
+	UStaminaComponent* GetStaminaComponent() const { return Stamina; }
+	UPowerUpComponent* GetPowerUpComponent() const { return PowerUps; }
+
 protected:
 
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+	virtual void NotifyControllerChanged() override;
 
 private:
 
@@ -158,4 +171,7 @@ private:
 	FTimerHandle DodgeTimer;
 	FTimerHandle InvincibilityTimer;
 	FTimerHandle DamageBuffTimer;
+
+	UPROPERTY()
+	TObjectPtr<UWandererHUD> HUD;
 };

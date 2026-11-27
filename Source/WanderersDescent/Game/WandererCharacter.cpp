@@ -1,6 +1,7 @@
 #include "WandererCharacter.h"
 #include "StaminaComponent.h"
 #include "PowerUpComponent.h"
+#include "WandererHUD.h"
 #include "WanderersDescent.h"
 #include "CombatDamageable.h"
 #include "CombatLifeBar.h"
@@ -37,7 +38,32 @@ void AWandererCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	GetWorld()->GetTimerManager().ClearTimer(InvincibilityTimer);
 	GetWorld()->GetTimerManager().ClearTimer(DamageBuffTimer);
 
+	// The respawned character creates its own HUD.
+	if (HUD)
+	{
+		HUD->RemoveFromParent();
+		HUD = nullptr;
+	}
+
 	Super::EndPlay(EndPlayReason);
+}
+
+void AWandererCharacter::NotifyControllerChanged()
+{
+	Super::NotifyControllerChanged();
+
+	// Not in BeginPlay: a respawned character is only possessed after it has spawned.
+	APlayerController* PlayerController = Cast<APlayerController>(GetController());
+	if (HUD || !HUDClass || !PlayerController || !PlayerController->IsLocalController())
+	{
+		return;
+	}
+
+	HUD = CreateWidget<UWandererHUD>(PlayerController, HUDClass);
+	if (HUD)
+	{
+		HUD->AddToViewport();
+	}
 }
 
 void AWandererCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

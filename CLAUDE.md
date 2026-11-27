@@ -21,7 +21,7 @@ The player explores Nomad Canyons, a hub connecting 3 to 5 short themed zones, o
 ## Schedule
 
 - **Due:** Saturday, December 5, 2026.
-- **Target:** feature-complete by Friday, Nov 20. Thanksgiving weekend (Nov 26–29) and the week after are polish and bug-fix buffer only, with no new features.
+- **Target (revised Nov 24):** feature-complete by **Friday, Nov 27**. Nov 28–Dec 2 is polish and bug fixing only, with no new features. The user wants to be completely done by **Dec 2**, leaving Dec 3–5 as buffer.
 - **Other project:** this shares the Dec 5 deadline with the user's Job Tracker C# project (ITSC 3112), so weigh scope against both.
 
 The user's own checklist is the main plan. It uses Sunday–Saturday weeks called "Depths"; Depth 05 onward weren't shared yet. `MILESTONES.md` is an older plan written by Claude and may be out of date.
@@ -48,6 +48,8 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 | Nov 15–20 | World: Nomad Canyons hub and 3 small zones blocked out, enemies placed, a power-up pickup at the end of each zone |
 | Nov 21–25 | Boss: Soul Valley arena and a 2-phase boss. Feature-complete moves to Nov 25, taking part of the buffer. |
 | Nov 26–Dec 5 | Polish and ship: hit-stop, camera shake, VFX, lighting and textures, bug fixes, packaging |
+
+**Status as of Nov 24:** the greybox of `Lvl_Descent` is complete, with pickups, encounters, checkpoints, the lava abyss and the 2-phase boss with its victory screen (committed Nov 20). The Marsh was cut, so the Damage Buff pickup sits on Ledge B. Still needed for feature-complete (Nov 27): the HUD, a dodge animation (and a check of idle/walk/run), a title screen, and hit feel.
 
 ## Scope decisions (Nov 11)
 
@@ -82,13 +84,18 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - `HandleDeath` shows `VictoryWidgetClass` and switches to UI input.
   - `BP_Boss` is a duplicate of `BP_CombatEnemy`, reparented to `BossCharacter`. It's spawned by a spawner scaled 1.5×, so the boss comes out bigger.
   - `UWandererProgressSubsystem::ResetProgress` clears unlocks before **Play Again** reloads the level.
+- **HUD:**
+  - `UWandererHUD` is a C++ widget base class. `NativeTick` updates widgets it binds by name: `HealthBar`, `StaminaBar`, `PowerUpBar1-3` and the optional `PowerUpLabel1-3`.
+  - The layout is `WBP_HUD`, a Widget Blueprint whose parent is `WandererHUD`.
+  - `WandererCharacter` creates the HUD in `NotifyControllerChanged` (from its `HUDClass` property) and removes it in `EndPlay`. It doesn't use `BeginPlay`, because a respawned character is possessed only after it spawns.
 
 ## Gotchas
 
 - **Folder names:** never name a source folder with a prefix of `WanderersDescent` (e.g. `Wanderer/`). Unreal's header tool matches include paths by text prefix and generates broken includes (`DescentCharacter.h`) for the template classes. That's why our folder is `Game/`.
 - **Respawn class:** the respawned player's class comes from the player controller's `CharacterClass` (`BP_WandererPlayerController`), not the game mode.
 - **No jump:** the template's `CombatCharacter` doesn't bind jump. Space is used for dodge. If traversal needs a jump, it has to be added.
-- **Packaged builds:** `GameDefaultMap` still points at `ThirdPerson/Lvl_ThirdPerson`. Change it before packaging.
+- **Default maps:** both `GameDefaultMap` and `EditorStartupMap` point at `Wanderer/Maps/Lvl_Descent`. Once a title screen exists, `GameDefaultMap` should point at it instead.
+- **File locks on `.cpp` edits:** saving a source file sometimes fails with `EPERM ... rename`. It's probably VS Code's C++ indexer holding the file. Retrying usually works. If it keeps failing, write the file in place (open it with truncate and write) rather than replacing it.
 - **Obsolete scaffold:** `School\WanderersDescent` (outside `Unreal Projects`) is an early hand-written scaffold targeting UE 5.4. It isn't part of this project.
 
 ## Building and verifying
