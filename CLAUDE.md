@@ -111,6 +111,12 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - **Weapon:** a `Weapon` static mesh component (`FreeMeleeWeaps/Static_Meshes/SM_axe`, NoCollision) on the `weapon_r` socket. The template's combo uses **unarmed** punch animations (`Characters/Mannequins/Anims/Unarmed/Attack`), so a sword or axe swings like a punch until sword animations are swapped into `AM_ComboAttack`.
   - **Boss:** `Whisper` (Leks) is imported but not hooked up yet. It's on the **UE4** Mannequin skeleton (`SKEL_Whisper_Skeleton`) with 16 animations of its own (Attack1–3, Idle1–4, Run, Walk variants, Taking_Damage1–2, Death).
   - The packs' demo folders and maps were deleted, and every texture had its source shrunk (2048 for the character and boss, 1024 for weapons), which took the packs from 1.6 GB to about 290 MB.
+- **Environment packs (Nov 29), for the mountain look (cliffs under and around the greybox, a vista mountain backdrop, snow):**
+  - `LP_RocksandCliffs` (Low Poly Cliffs & Rocks, Jay Creations) has 51 cliff and rock meshes, including a vista mountain. The listing warns of UE 5 shadow artifacts; the fix is `r.DistanceFieldAO=0`.
+  - `Polytope_Studio/Nature_Free` has pines, trees and rocks, and its shader has a snow parameter. Its textures were shrunk to 1024.
+  - `Wanderer/Environment/a-frame-cabin-sep2020` is a free A-Frame Cabin imported from FBX, for the village.
+  - Voxel Biomes: Winter was rejected because it's 5.8-only and can't load in 5.7. Snow comes from a white ground material, an up-facing snow-cap material on rocks, Polytope's snow parameter, and a Niagara snowfall.
+  - Fab packs keep shipping orphaned `__ExternalActors__/ThirdPerson/Maps` and `__ExternalObjects__/ThirdPerson/Maps` folders, along with loose `.png` files. Delete both after each import.
 
 ## Gotchas
 
