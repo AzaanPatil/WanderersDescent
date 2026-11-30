@@ -106,6 +106,11 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 - **Hit-stop:** `HitStop()` sets global time dilation to `HitStopTimeDilation` for `HitStopDuration` of real time. Its timer is scaled by the dilation, because timers run on game time.
   - It runs automatically in `TakeDamage`, and the Blueprint calls it from `DealtDamage`.
   - `EndPlay` restores normal speed if the character is destroyed mid hit-stop.
+- **Hero art (Nov 29), all free Fab packs kept in their own `Content/` folders, not moved into `Wanderer/`:**
+  - **Player:** `Survival_Character` (Arberry). `SK_Survival_Character` is on `BP_WandererCharacter`'s Mesh with the template's `ABP_Manny_Combat`. This works because `SKEL_Survival_Character` lists `/Game/Characters/Mannequins/Meshes/SK_Mannequin` under Compatible Skeletons (its bones are the UE5 Manny's plus correctives). The player's floating `LifeBar` is Hidden in Game, since the HUD shows health.
+  - **Weapon:** a `Weapon` static mesh component (`FreeMeleeWeaps/Static_Meshes/SM_axe`, NoCollision) on the `weapon_r` socket. The template's combo uses **unarmed** punch animations (`Characters/Mannequins/Anims/Unarmed/Attack`), so a sword or axe swings like a punch until sword animations are swapped into `AM_ComboAttack`.
+  - **Boss:** `Whisper` (Leks) is imported but not hooked up yet. It's on the **UE4** Mannequin skeleton (`SKEL_Whisper_Skeleton`) with 16 animations of its own (Attack1–3, Idle1–4, Run, Walk variants, Taking_Damage1–2, Death).
+  - The packs' demo folders and maps were deleted, and every texture had its source shrunk (2048 for the character and boss, 1024 for weapons), which took the packs from 1.6 GB to about 290 MB.
 
 ## Gotchas
 
@@ -114,6 +119,11 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 - **No jump:** the template's `CombatCharacter` doesn't bind jump. Space is used for dodge. If traversal needs a jump, it has to be added.
 - **Default maps:** `GameDefaultMap` is `Wanderer/Maps/Lvl_Title`, so packaged builds open on the title screen. `EditorStartupMap` is `Lvl_Descent`.
 - **File locks on `.cpp` edits:** saving a source file sometimes fails with `EPERM ... rename`. It's probably VS Code's C++ indexer holding the file. Retrying usually works. If it keeps failing, write the file in place (open it with truncate and write) rather than replacing it.
+- **Fab assets:**
+  - Check the size before committing; 8K packs can add over 1 GB to LFS.
+  - Shrink textures with right-click on the selected textures → **Texture Source Actions → Reduce Size**. This shrinks the `.uasset` source; Max Texture Size only changes the cooked size.
+  - Glb-only Fab downloads land in the hidden `C:\ProgramData\Epic\EpicGamesLauncher\VaultCache\FabLibrary`.
+- **Force Delete of large folders crashes the editor** (stack overflow, seen with 156 packages). Instead, close the editor and delete the folders from disk, after checking for references by searching other `.uasset` files for the `/Game/...` path. Also delete the matching `Content/__ExternalActors__/<path>` and `__ExternalObjects__/<path>` folders for World Partition demo maps.
 - **Obsolete scaffold:** `School\WanderersDescent` (outside `Unreal Projects`) is an early hand-written scaffold targeting UE 5.4. It isn't part of this project.
 
 ## Building and verifying
@@ -125,6 +135,12 @@ Command-line build. The editor must be closed, or Live Coding will block it:
 ```
 
 The toolchain is Visual Studio 2026 (MSVC 14.51). Errors land in `%LOCALAPPDATA%\UnrealBuildTool\Log.txt`.
+
+**Packaging.** A Win64 Development build takes about 15 minutes. Close the editor first, and make sure at least 3 GB of RAM is free; VS Code's C/C++ extension alone can take 3 GB. The build goes to `Saved/Packaged/Windows/WanderersDescent.exe` (about 1 GB, gitignored). The first test package (Nov 28) had 0 errors.
+
+```
+"C:\Program Files\Epic Games\UE_5.7\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=C:\Users\azaan\Coding Projects\School\Unreal Projects\WanderersDescent\WanderersDescent.uproject" -noP4 -platform=Win64 -clientconfig=Development -build -cook -stage -pak -archive "-archivedirectory=C:\Users\azaan\Coding Projects\School\Unreal Projects\WanderersDescent\Saved\Packaged" -utf8output
+```
 
 The `.sln` and the VS Code workspace are generated files and are gitignored. Regenerate the workspace with **Tools → Generate Visual Studio Code Project** in the editor.
 

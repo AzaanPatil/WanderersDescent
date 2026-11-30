@@ -5,6 +5,8 @@ Intermediate/
 Saved/
 Plugins/*/Binaries/
 Plugins/*/Intermediate/
+# Cook/load-order logs written by packaging
+Build/*/FileOpenOrder/
 
 # IDE generated files
 .vs/
