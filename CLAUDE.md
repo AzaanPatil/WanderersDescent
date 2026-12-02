@@ -126,6 +126,22 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
     - **Snowfall:** `Wanderer/FX/NS_Snowfall`, a GPU emitter made from the Hanging Particulates template, with fixed bounds. It spawns in a 70 m box. Its fall comes from Add Velocity together with Wind Force Z −150; Aerodynamic Drag is off. Several copies are placed across the Peaks.
     - **Lighting:** the warm sun makes the snow read cream at golden hour. A blue SkyLight tint was tried and rejected, because it turned the pines too blue.
   - Fab packs keep shipping orphaned `__ExternalActors__/ThirdPerson/Maps` and `__ExternalObjects__/ThirdPerson/Maps` folders, along with loose `.png` files. Delete both after each import.
+- **Sound (Dec 2):**
+  - **Sound slots:** they're `TSoftObjectPtr<USoundBase>` properties whose defaults point at `/Game/Wanderer/Audio/<Role>` (via `WandererAudio::Path` in `Game/WandererAudio.h`). An imported file is picked up with no Blueprint edits; a missing one is silent. `DefaultGame.ini` always cooks `/Game/Wanderer/Audio`, because soft references alone wouldn't package the files.
+  - **[Scripts/import_audio.py](Scripts/import_audio.py):** imports from `Downloads/WD_Audio` under the role names. It searches the free CC0 Kenney packs (Impact, RPG, Interface, Music Jingles) by filename, and a file named after a role overrides the pack's pick. Music (`MUS_Explore`, `MUS_Boss`), `AMB_Wind` and `SFX_BossRoar` came from Pixabay. In `Lvl_Descent` the script also places the `WD_Music` (tagged `Music`) and `WD_Wind` Ambient Sounds.
+  - **Player hooks:**
+    - **Swing:** `DoAttackTrace` plays it at the moment a hit lands. Heavy attacks use a lower pitch.
+    - **Impact:** `HitStop`, which covers hits the player lands and hits they take.
+    - **Hurt:** `TakeDamage`.
+    - **Dodge:** `DoDodge`.
+    - **Power-ups:** `DoActivatePowerUp`, one sound per power-up.
+    - **Death:** `HandleDeath`.
+  - **Pickup:** `PowerUpPickup` plays its sound on collect.
+  - **Boss:**
+    - **Fight start:** when the player comes within `FightStartRadius` (30 m), the boss fades out `Music`-tagged Ambient Sounds, starts `MUS_Boss` and roars.
+    - **Attacks and phases:** it plays its attack sound on `DoAttackTrace` and roars on each new phase.
+    - **Death:** a death sound, then the boss music fades out and the `MUS_Victory` jingle plays.
+  - **Title screen:** `WandererTitleGameMode` plays `MUS_Title`, which falls back to the exploration music.
 - **Lighting and backdrop (Dec 1):**
   - **Lighting:** a warm sun and an `ExponentialHeightFog` at Z 1500 with falloff 0.5, so the fog thickens lower down and hides the void. `PPV_Global` is unbound. `PPV_Peaks`, `PPV_Forest` and `PPV_Cliffs` are bound, with priority 1, and tint each zone.
   - **Backdrop:** the rock and mountains come from [Scripts/generate_backdrop.py](Scripts/generate_backdrop.py). Run it with **Tools → Execute Python Script**; it needs the Python Editor Script Plugin.

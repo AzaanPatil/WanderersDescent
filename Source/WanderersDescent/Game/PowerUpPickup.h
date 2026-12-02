@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PowerUpComponent.h"
+#include "WandererAudio.h"
 #include "PowerUpPickup.generated.h"
 
 class USphereComponent;
@@ -35,6 +36,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="PowerUp")
 	EPowerUp PowerUp = EPowerUp::Heal;
+
+	UPROPERTY(EditAnywhere, Category="PowerUp")
+	TSoftObjectPtr<USoundBase> PickupSound = WandererAudio::Path(TEXT("SFX_Pickup"));
 
 protected:
 

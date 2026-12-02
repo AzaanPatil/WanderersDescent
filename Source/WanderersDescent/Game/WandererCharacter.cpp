@@ -179,6 +179,21 @@ void AWandererCharacter::CheckCombo()
 	}
 }
 
+void AWandererCharacter::DoAttackTrace(FName DamageSourceBone)
+{
+	// The trace fires at the moment each swing connects, for both combo and charged attacks.
+	const bool bHeavy = ChargedAttackMontage && GetCurrentMontage() == ChargedAttackMontage;
+	PlaySfx(SwingSound, bHeavy ? 0.8f : FMath::FRandRange(0.95f, 1.1f));
+
+	Super::DoAttackTrace(DamageSourceBone);
+}
+
+void AWandererCharacter::HandleDeath()
+{
+	Super::HandleDeath();
+	PlaySfx(DeathSound);
+}
+
 void AWandererCharacter::HandleMontageStarted(UAnimMontage* Montage)
 {
 	if (Montage == ComboAttackMontage)
@@ -230,6 +245,7 @@ void AWandererCharacter::DoDodge()
 	{
 		PlayAnimMontage(DodgeMontage);
 	}
+	PlaySfx(DodgeSound);
 
 	bIsDodging = true;
 	bIsInvincible = true;
@@ -302,12 +318,15 @@ void AWandererCharacter::DoActivatePowerUp(int32 SlotIndex)
 	{
 	case EPowerUp::Heal:
 		ApplyHealing(HealAmount, this);
+		PlaySfx(HealSound);
 		break;
 	case EPowerUp::DamageBuff:
 		StartDamageBuff();
+		PlaySfx(DamageBuffSound);
 		break;
 	case EPowerUp::Shockwave:
 		DoShockwave();
+		PlaySfx(ShockwaveSound);
 		break;
 	default:
 		break;
@@ -384,6 +403,7 @@ float AWandererCharacter::TakeDamage(float Damage, FDamageEvent const& DamageEve
 	const float ActualDamage = Super::TakeDamage(Damage, DamageEvent, EventInstigator, DamageCauser);
 	if (ActualDamage > 0.f)
 	{
+		PlaySfx(HurtSound);
 		HitStop();
 	}
 	return ActualDamage;
@@ -391,6 +411,9 @@ float AWandererCharacter::TakeDamage(float Damage, FDamageEvent const& DamageEve
 
 void AWandererCharacter::HitStop()
 {
+	// Every hit-stop is an impact: one the player landed (via the Blueprint's DealtDamage) or took.
+	PlaySfx(ImpactSound, FMath::FRandRange(0.9f, 1.1f));
+
 	if (HitStopDuration <= 0.f)
 	{
 		return;
@@ -406,6 +429,11 @@ void AWandererCharacter::HitStop()
 void AWandererCharacter::EndHitStop()
 {
 	UGameplayStatics::SetGlobalTimeDilation(this, 1.f);
+}
+
+void AWandererCharacter::PlaySfx(const TSoftObjectPtr<USoundBase>& Sound, float Pitch) const
+{
+	WandererAudio::PlayAt(this, Sound, GetActorLocation(), SoundVolume, Pitch);
 }
 
 void AWandererCharacter::DebugMessage(const FString& Message) const

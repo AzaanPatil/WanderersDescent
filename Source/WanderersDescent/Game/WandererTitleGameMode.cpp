@@ -13,6 +13,8 @@ void AWandererTitleGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 
+	WandererAudio::Play2D(this, TitleMusic, MusicVolume, 1.5f);
+
 	APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
 	if (!TitleScreenClass || !PlayerController)
 	{

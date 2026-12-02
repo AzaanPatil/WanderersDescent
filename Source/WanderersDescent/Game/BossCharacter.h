@@ -2,9 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "CombatEnemy.h"
+#include "WandererAudio.h"
 #include "BossCharacter.generated.h"
 
 class UUserWidget;
+class UAudioComponent;
 
 UENUM(BlueprintType)
 enum class EBossPhase : uint8
@@ -58,11 +60,55 @@ public:
 	UPROPERTY(BlueprintAssignable, Category="Boss")
 	FOnBossPhaseChanged OnBossPhaseChanged;
 
+	/** Played as each attack lands (its attack trace). */
+	UPROPERTY(EditAnywhere, Category="Boss|Sound")
+	TSoftObjectPtr<USoundBase> AttackSound = WandererAudio::Path(TEXT("SFX_BossAttack"));
+
+	/** Played when the fight starts and when a new phase begins. */
+	UPROPERTY(EditAnywhere, Category="Boss|Sound")
+	TSoftObjectPtr<USoundBase> RoarSound = WandererAudio::Path(TEXT("SFX_BossRoar"));
+
+	UPROPERTY(EditAnywhere, Category="Boss|Sound")
+	TSoftObjectPtr<USoundBase> DeathSound = WandererAudio::Path(TEXT("SFX_BossDeath"));
+
+	/** Replaces the level's music (Ambient Sounds tagged "Music") once the player comes near. */
+	UPROPERTY(EditAnywhere, Category="Boss|Sound")
+	TSoftObjectPtr<USoundBase> BossMusic = WandererAudio::Path(TEXT("MUS_Boss"));
+
+	/** One-shot played when the boss dies, as the boss music fades out. */
+	UPROPERTY(EditAnywhere, Category="Boss|Sound")
+	TSoftObjectPtr<USoundBase> VictoryMusic = WandererAudio::Path(TEXT("MUS_Victory"));
+
+	/** How close the player has to be for the fight (roar and boss music) to start. */
+	UPROPERTY(EditAnywhere, Category="Boss|Sound", meta=(ClampMin=0, Units="cm"))
+	float FightStartRadius = 3000.f;
+
+	UPROPERTY(EditAnywhere, Category="Boss|Sound", meta=(ClampMin=0, UIMin=0, UIMax=2))
+	float SoundVolume = 1.f;
+
+	UPROPERTY(EditAnywhere, Category="Boss|Sound", meta=(ClampMin=0, UIMin=0, UIMax=2))
+	float MusicVolume = 0.5f;
+
 	virtual float TakeDamage(float Damage, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 	virtual void HandleDeath() override;
 
+	virtual void DoAttackTrace(FName DamageSourceBone) override;
+
+	virtual void Tick(float DeltaSeconds) override;
+
 protected:
+
+	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
+
+	/** Fades out the level music, then starts the boss music and roars. Runs once. */
+	void StartFight();
+
+	bool bFightStarted = false;
+
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> BossMusicComponent;
+
 
 	UFUNCTION(BlueprintNativeEvent, Category="Boss")
 	void OnEnterPhase(EBossPhase NewPhase);

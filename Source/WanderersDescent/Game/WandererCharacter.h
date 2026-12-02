@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CombatCharacter.h"
+#include "WandererAudio.h"
 #include "WandererCharacter.generated.h"
 
 class UStaminaComponent;
@@ -99,6 +100,35 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Hit Feel", meta=(ClampMin=0.01, ClampMax=1, UIMin=0.01, UIMax=1))
 	float HitStopTimeDilation = 0.05f;
 
+	/** Each attack's whoosh, played when its hit lands (the attack trace). */
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> SwingSound = WandererAudio::Path(TEXT("SFX_Swing"));
+
+	/** Played on every hit-stop: when the player lands a hit and when they take one. */
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> ImpactSound = WandererAudio::Path(TEXT("SFX_Impact"));
+
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> HurtSound = WandererAudio::Path(TEXT("SFX_Hurt"));
+
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> DodgeSound = WandererAudio::Path(TEXT("SFX_Dodge"));
+
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> HealSound = WandererAudio::Path(TEXT("SFX_Heal"));
+
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> DamageBuffSound = WandererAudio::Path(TEXT("SFX_DamageBuff"));
+
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> ShockwaveSound = WandererAudio::Path(TEXT("SFX_Shockwave"));
+
+	UPROPERTY(EditAnywhere, Category="Sound")
+	TSoftObjectPtr<USoundBase> DeathSound = WandererAudio::Path(TEXT("SFX_PlayerDeath"));
+
+	UPROPERTY(EditAnywhere, Category="Sound", meta=(ClampMin=0, UIMin=0, UIMax=2))
+	float SoundVolume = 0.8f;
+
 	/** Created when a player takes control of this character, and removed when it's destroyed. */
 	UPROPERTY(EditAnywhere, Category="UI")
 	TSubclassOf<UWandererHUD> HUDClass;
@@ -116,6 +146,8 @@ public:
 	virtual void DoComboAttackStart() override;
 	virtual void DoChargedAttackStart() override;
 	virtual void CheckCombo() override;
+	virtual void DoAttackTrace(FName DamageSourceBone) override;
+	virtual void HandleDeath() override;
 
 	UFUNCTION(BlueprintCallable, Category="Input")
 	virtual void DoDodge();
@@ -174,6 +206,7 @@ private:
 	void EndDamageBuff();
 	void EndHitStop();
 	void DoShockwave();
+	void PlaySfx(const TSoftObjectPtr<USoundBase>& Sound, float Pitch = 1.f) const;
 	void DebugMessage(const FString& Message) const;
 
 	bool bIsSprinting = false;

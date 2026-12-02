@@ -65,6 +65,7 @@ void APowerUpPickup::HandleOverlap(UPrimitiveComponent* OverlappedComponent, AAc
 		GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Yellow, Message);
 	}
 
+	WandererAudio::PlayAt(this, PickupSound, GetActorLocation());
 	OnCollected(Collector);
 	Destroy();
 }
