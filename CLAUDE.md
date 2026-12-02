@@ -118,9 +118,13 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - The packs' demo folders and maps were deleted, and every texture had its source shrunk (2048 for the character and boss, 1024 for weapons), which took the packs from 1.6 GB to about 290 MB.
 - **Environment packs (Nov 29), for the mountain look (cliffs under and around the greybox, a vista mountain backdrop, snow):**
   - `LP_RocksandCliffs` (Low Poly Cliffs & Rocks, Jay Creations) has 51 cliff and rock meshes, including a vista mountain. The listing warns of UE 5 shadow artifacts; the fix is `r.DistanceFieldAO=0`.
-  - `Polytope_Studio/Nature_Free` has pines, trees and rocks, and its shader has a snow parameter. Its textures were shrunk to 1024.
+  - `Polytope_Studio/Nature_Free` has pines, trees and rocks. Its textures were shrunk to 1024. The free version has no snow parameter: the plants material (`M_Plants`) has only a `TOP COLOR` / `BOTTOM COLOR` vertical gradient.
   - `Wanderer/Environment/a-frame-cabin-sep2020` is a free A-Frame Cabin imported from FBX, for the village.
-  - Voxel Biomes: Winter was rejected because it's 5.8-only and can't load in 5.7. Snow comes from a white ground material, an up-facing snow-cap material on rocks, Polytope's snow parameter, and a Niagara snowfall.
+  - Voxel Biomes: Winter was rejected because it's 5.8-only and can't load in 5.7. The Peaks snow (Dec 2) is made of:
+    - **Ground:** the Peaks floor slabs use `MI_Rocks_Snowy`. `M_Rock_Master` has a `UseTopSnow` option.
+    - **Trees:** pines painted with the Foliage tool as `FT_Pine_Snowy` (in `Wanderer/Environment`, Height Min 4400). It overrides the needles with `MI_Trees_Pine_Snowy`, whose `TOP COLOR` is white.
+    - **Snowfall:** `Wanderer/FX/NS_Snowfall`, a GPU emitter made from the Hanging Particulates template, with fixed bounds. It spawns in a 70 m box. Its fall comes from Add Velocity together with Wind Force Z −150; Aerodynamic Drag is off. Several copies are placed across the Peaks.
+    - **Lighting:** the warm sun makes the snow read cream at golden hour. A blue SkyLight tint was tried and rejected, because it turned the pines too blue.
   - Fab packs keep shipping orphaned `__ExternalActors__/ThirdPerson/Maps` and `__ExternalObjects__/ThirdPerson/Maps` folders, along with loose `.png` files. Delete both after each import.
 - **Lighting and backdrop (Dec 1):**
   - **Lighting:** a warm sun and an `ExponentialHeightFog` at Z 1500 with falloff 0.5, so the fog thickens lower down and hides the void. `PPV_Global` is unbound. `PPV_Peaks`, `PPV_Forest` and `PPV_Cliffs` are bound, with priority 1, and tint each zone.
