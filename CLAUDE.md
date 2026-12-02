@@ -122,6 +122,13 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - `Wanderer/Environment/a-frame-cabin-sep2020` is a free A-Frame Cabin imported from FBX, for the village.
   - Voxel Biomes: Winter was rejected because it's 5.8-only and can't load in 5.7. Snow comes from a white ground material, an up-facing snow-cap material on rocks, Polytope's snow parameter, and a Niagara snowfall.
   - Fab packs keep shipping orphaned `__ExternalActors__/ThirdPerson/Maps` and `__ExternalObjects__/ThirdPerson/Maps` folders, along with loose `.png` files. Delete both after each import.
+- **Lighting and backdrop (Dec 1):**
+  - **Lighting:** a warm sun and an `ExponentialHeightFog` at Z 1500 with falloff 0.5, so the fog thickens lower down and hides the void. `PPV_Global` is unbound. `PPV_Peaks`, `PPV_Forest` and `PPV_Cliffs` are bound, with priority 1, and tint each zone.
+  - **Backdrop:** the rock and mountains come from [Scripts/generate_backdrop.py](Scripts/generate_backdrop.py). Run it with **Tools → Execute Python Script**; it needs the Python Editor Script Plugin.
+    - It stacks `LP_RocksandCliffs` rocks under each floor slab, listed by Outliner label in `FLOOR_LABELS`. The stacks widen going down, and the material follows altitude (snowy, grey, tan). It also places a ring of vista mountains.
+    - Everything it spawns is `BD_*`, in `Backdrop/Generated`, and NoCollision, so falls and the boss ring-out still reach the lava floor.
+    - Re-running replaces the previous result, so redo hand edits to those actors after a re-run. Change `SEED` for a different layout.
+    - If a floor slab is renamed or added, update `FLOOR_LABELS`.
 
 ## Gotchas
 
