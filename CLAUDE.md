@@ -133,6 +133,8 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
     - Everything it spawns is `BD_*`, in `Backdrop/Generated`, and NoCollision, so falls and the boss ring-out still reach the lava floor.
     - Re-running replaces the previous result, so redo hand edits to those actors after a re-run. Change `SEED` for a different layout.
     - If a floor slab is renamed or added, update `FLOOR_LABELS`.
+  - **Cabins:** [Scripts/place_cabins.py](Scripts/place_cabins.py) replaced the `Cabin1–5` placeholder cubes with the A-Frame mesh. Each cabin keeps its label, sits on the floor and faces the village center (`FRONT_YAW_OFFSET` corrects the facing if it's wrong).
+  - **Forest:** `FT_Pine_Green` (Height Max 4400), painted around the Forest slabs, leaving fight centers and paths clear. Foliage pines have collision, so keep them off PlayerStart, spawners and pickups.
 
 ## Gotchas
 
