@@ -27,7 +27,10 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyDied);
  *  An AI-controlled character with combat capabilities.
  *  Its bundled AI Controller runs logic through StateTree
  */
-UCLASS(abstract)
+// Not abstract (Wanderer's Descent): ST_CombatEnemy's Context Actor Class must be this C++ class
+// so BP_Boss (a BossCharacter, not a BP_CombatEnemy child) can run it, and the class picker
+// hides abstract classes.
+UCLASS()
 class ACombatEnemy : public ACharacter, public ICombatAttacker, public ICombatDamageable
 {
 	GENERATED_BODY()

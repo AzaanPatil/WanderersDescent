@@ -12,11 +12,49 @@ ABossCharacter::ABossCharacter()
 	MaxHP = 30.f;
 }
 
+void ABossCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	RingOutZ = GetActorLocation().Z - RingOutDepth;
+}
+
+void ABossCharacter::KillByRingOut()
+{
+	if (CurrentHP <= 0.f)
+	{
+		return;
+	}
+
+	UE_LOG(LogWanderersDescent, Log, TEXT("%s rung out"), *GetName());
+	CurrentHP = 0.f;
+	HandleDeath();
+}
+
+void ABossCharacter::FellOutOfWorld(const UDamageType& DamageType)
+{
+	// Below Kill Z the engine destroys the actor without a death, so count it first.
+	KillByRingOut();
+	Super::FellOutOfWorld(DamageType);
+}
+
 void ABossCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	if (bFightStarted || CurrentHP <= 0.f)
+	if (CurrentHP <= 0.f)
+	{
+		return;
+	}
+
+	// Knocked off the arena: don't wait to reach the lava or Kill Z.
+	if (GetActorLocation().Z < RingOutZ)
+	{
+		KillByRingOut();
+		return;
+	}
+
+	if (bFightStarted)
 	{
 		return;
 	}

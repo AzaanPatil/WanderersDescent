@@ -93,6 +93,10 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - `HandleDeath` shows `VictoryWidgetClass` and switches to UI input.
   - `BP_Boss` is a duplicate of `BP_CombatEnemy`, reparented to `BossCharacter`. It's spawned by a spawner scaled 1.5×, so the boss comes out bigger.
   - `UWandererProgressSubsystem::ResetProgress` clears unlocks before **Play Again** reloads the level.
+  - **Ring-out (Dec 3):** falling `RingOutDepth` (10 m) below its spawn height, or reaching Kill Z (`FellOutOfWorld`), calls `KillByRingOut` → `HandleDeath`. Before this, a boss knocked past the lava's edge was destroyed at Kill Z with no victory screen.
+  - **Boss AI never ran (fixed Dec 3):** `ST_CombatEnemy`'s Schema → Context Actor Class was `BP_CombatEnemy`, and `BP_Boss` isn't a child of it (it's a reparented duplicate), so the StateTree refused to start ("Could not find context actor of type"). It's now the C++ `CombatEnemy`; `ACombatEnemy` had `abstract` removed (the only template C++ edit) because the class picker hides abstract classes.
+  - **Melee range (Dec 3):** `ST_CombatEnemy`'s `TargetMeleeDistance` is 150 (was 100). The 1.5×-scaled boss couldn't get within 100 cm centre-to-centre, so it never attacked. `BP_Boss` Max HP is 15.
+  - **Encounters (Dec 3):** [Scripts/audit_encounters.py](Scripts/audit_encounters.py) checks pickups, spawners and activation volumes and sets pickup types from the floor slab under them. [Scripts/fix_encounters.py](Scripts/fix_encounters.py) wired the boss arena volume to the boss spawner and stretched the Forest ambush volumes over `ForestClearing`.
 - **HUD:**
   - `UWandererHUD` is a C++ widget base class. `NativeTick` updates widgets it binds by name: `HealthBar`, `StaminaBar`, `PowerUpBar1-3` and the optional `PowerUpLabel1-3`.
   - The layout is `WBP_HUD`, a Widget Blueprint whose parent is `WandererHUD`.

@@ -97,9 +97,22 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	virtual void FellOutOfWorld(const class UDamageType& DamageType) override;
+
+	/** Falling this far below where the boss spawned counts as a ring-out kill. */
+	UPROPERTY(EditAnywhere, Category="Boss|Victory", meta=(ClampMin=100, Units="cm"))
+	float RingOutDepth = 1000.f;
+
 protected:
 
+	virtual void BeginPlay() override;
+
 	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
+
+	/** Kills the boss (death, music and victory screen) after a ring-out. Runs once. */
+	void KillByRingOut();
+
+	float RingOutZ = -UE_BIG_NUMBER;
 
 	/** Fades out the level music, then starts the boss music and roars. Runs once. */
 	void StartFight();
