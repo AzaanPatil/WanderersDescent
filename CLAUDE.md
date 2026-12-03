@@ -106,7 +106,7 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - `UWandererTitleScreen` binds `StartButton` and `QuitButton`. Start calls `ResetProgress`, then opens `GameLevel` (`Lvl_Descent`).
   - `AWandererTitleGameMode` has no default pawn. In `BeginPlay` it shows `TitleScreenClass`.
   - The assets are `WBP_TitleScreen`, `BP_TitleGameMode` and `Lvl_Title`.
-  - **Controls list (Dec 2):** `AddControlsText` builds a `UTextBlock` in code (bottom-left, engine `DroidSansMono` font) from `DefaultControls` in `WandererTitleScreen.cpp`, so the widget layout isn't edited. `ControlsOverride`, `ControlsFontSize` and `ControlsMargin` are in Class Defaults. Update `DefaultControls` if key mappings change.
+  - **Controls list (Dec 2):** `AddControlsText` builds a `UTextBlock` in code (bottom-left, engine `DroidSansMono` font) from `DefaultControls` in `WandererTitleScreen.cpp`, so the widget layout isn't edited. The font is loaded by path, so `DefaultGame.ini` always cooks `/Engine/EngineFonts`; without that, packaged builds fall back to a proportional font. `ControlsOverride`, `ControlsFontSize` and `ControlsMargin` are in Class Defaults. Update `DefaultControls` if key mappings change.
 - **Dodge animation:** if `DodgeMontage` has root motion, the animation moves the character and `LaunchCharacter` is skipped. With no input, the character rolls forward instead of hopping back. The template's `Variant_Platforming/Anims/AM_Dash` is the montage used.
 - **Hit-stop:** `HitStop()` sets global time dilation to `HitStopTimeDilation` for `HitStopDuration` of real time. Its timer is scaled by the dilation, because timers run on game time.
   - It runs automatically in `TakeDamage`, and the Blueprint calls it from `DealtDamage`.
