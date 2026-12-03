@@ -102,6 +102,7 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
   - `UWandererTitleScreen` binds `StartButton` and `QuitButton`. Start calls `ResetProgress`, then opens `GameLevel` (`Lvl_Descent`).
   - `AWandererTitleGameMode` has no default pawn. In `BeginPlay` it shows `TitleScreenClass`.
   - The assets are `WBP_TitleScreen`, `BP_TitleGameMode` and `Lvl_Title`.
+  - **Controls list (Dec 2):** `AddControlsText` builds a `UTextBlock` in code (bottom-left, engine `DroidSansMono` font) from `DefaultControls` in `WandererTitleScreen.cpp`, so the widget layout isn't edited. `ControlsOverride`, `ControlsFontSize` and `ControlsMargin` are in Class Defaults. Update `DefaultControls` if key mappings change.
 - **Dodge animation:** if `DodgeMontage` has root motion, the animation moves the character and `LaunchCharacter` is skipped. With no input, the character rolls forward instead of hopping back. The template's `Variant_Platforming/Anims/AM_Dash` is the montage used.
 - **Hit-stop:** `HitStop()` sets global time dilation to `HitStopTimeDilation` for `HitStopDuration` of real time. Its timer is scaled by the dilation, because timers run on game time.
   - It runs automatically in `TakeDamage`, and the Blueprint calls it from `DealtDamage`.
@@ -156,6 +157,10 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 
 - **Folder names:** never name a source folder with a prefix of `WanderersDescent` (e.g. `Wanderer/`). Unreal's header tool matches include paths by text prefix and generates broken includes (`DescentCharacter.h`) for the template classes. That's why our folder is `Game/`.
 - **Respawn class:** the respawned player's class comes from the player controller's `CharacterClass` (`BP_WandererPlayerController`), not the game mode.
+- **Input Mapping Context profile overrides (5.7):** if an IMC has an entry under **Mapping Profile Overrides** for the active key profile (`""` when Enhanced Input user settings are off), *only* that entry's mappings are applied and **Default Key Mappings** are ignored. `IMC_Combat` had Dodge/Sprint/PowerUps in an override and WASD/attacks in the defaults, so only Space worked (fixed Dec 2). Add new keys to **Default Key Mappings** only.
+  - Diagnose in PIE with the console command `showdebug enhancedinput`: mappings drawn greyed out aren't applied.
+  - Scripts: [Scripts/check_player_setup.py](Scripts/check_player_setup.py) (static check of input, game mode and spawn points), [Scripts/probe_movement.py](Scripts/probe_movement.py) (run during PIE while holding W; samples acceleration and speed and sweeps for blockers), and [Scripts/fix_input_mappings.py](Scripts/fix_input_mappings.py) (merges overrides into the defaults).
+- **Lvl_Title's GameMode Override** must be `BP_TitleGameMode`. It was once lost from the saved map, so the level fell back to the global `BP_WandererGameMode` and showed a black void with the HUD.
 - **No jump:** the template's `CombatCharacter` doesn't bind jump. Space is used for dodge. If traversal needs a jump, it has to be added.
 - **Default maps:** `GameDefaultMap` is `Wanderer/Maps/Lvl_Title`, so packaged builds open on the title screen. `EditorStartupMap` is `Lvl_Descent`.
 - **File locks on `.cpp` edits:** saving a source file sometimes fails with `EPERM ... rename`. It's probably VS Code's C++ indexer holding the file. Retrying usually works. If it keeps failing, write the file in place (open it with truncate and write) rather than replacing it.
