@@ -167,6 +167,7 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 - **Lvl_Title's GameMode Override** must be `BP_TitleGameMode`. It was once lost from the saved map, so the level fell back to the global `BP_WandererGameMode` and showed a black void with the HUD.
 - **No jump:** the template's `CombatCharacter` doesn't bind jump. Space is used for dodge. If traversal needs a jump, it has to be added.
 - **Default maps:** `GameDefaultMap` is `Wanderer/Maps/Lvl_Title`, so packaged builds open on the title screen. `EditorStartupMap` is `Lvl_Descent`.
+- **Maps to cook:** `DefaultGame.ini` lists `Lvl_Title` and `Lvl_Descent` under `+MapsToCook`. Without it only the startup map was cooked (the title screen opens `Lvl_Descent` by name, which the cooker can't follow), so Start in the packaged game failed with "Invalid URL" and reloaded the title. Add any new level there.
 - **File locks on `.cpp` edits:** saving a source file sometimes fails with `EPERM ... rename`. It's probably VS Code's C++ indexer holding the file. Retrying usually works. If it keeps failing, write the file in place (open it with truncate and write) rather than replacing it.
 - **Fab assets:**
   - Check the size before committing; 8K packs can add over 1 GB to LFS.
