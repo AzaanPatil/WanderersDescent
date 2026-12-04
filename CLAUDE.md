@@ -60,6 +60,8 @@ A play test in `Lvl_Combat` passed. The dodge has no animation yet (launch only)
 - bug fixes
 - a packaged build
 
+**Status as of Dec 3: demo submitted.** The playtest bugs were fixed (input, pickups, Forest ambush, boss AI and ring-out, packaging), and the demo video was recorded from the packaged build and submitted ahead of the Dec 5 deadline.
+
 ## Scope decisions (Nov 11)
 
 - **The map is a descent down a mountain.** The zones are Snowy Peaks → Evergreen Forest → Swampy Marsh (an optional branch, cut if it isn't started by Nov 18) → Rocky Cliffs, where the boss fight is. Nomad Canyons is a tiered hub: canyon ledges stepping down the mountain, with each zone starting from one ledge and dropping onto the next. The palette is vibrant, and the horror comes from each zone's monsters. The boss can be beaten with a ring-out off the cliff. Details are in [MAP_DESIGN.md](MAP_DESIGN.md).
